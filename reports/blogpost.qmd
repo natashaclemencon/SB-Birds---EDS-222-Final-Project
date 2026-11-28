@@ -1,4 +1,35 @@
 
+## Santa Barbara Sanderlings
+This report analyzes the number of Sanderlings sighted on Santa Barbara beaches between the years 2008 and 2025, and compares those counts against temperature, wind speed, and kelp count. 
+Birds provide many cricual ecosystem services, including seed dispersal, pollination, processing of carcasses, influencing insect, fish, and rodent populations, and miscellaneous social benefits. [1^] The endangerment of bird species would thus have significant consequences, and tracking bird counts over time can contribute valuable information about the health of the environment. According to the NIH, 21% of bird species are currently extinction prone, and the global number of individual birds has decreased by up to 25% since the year 1500 [2^]. 
+Sea birds are of interest in particular they are the highest percent extinction prone out of birds in all other habitats [3^]. Coastal birds are also crucial in connecting marine and terrestial habitats, and in affecting trophic statuses and food webs [4^]. Anybody interesed in the health of the Santa Barbara environment, and the planet at large, should tangentially be interested in the health of coastal bird populations. 
+I chose Sanderlings for this project because they are one of the most populous Santa Barbara coastal birds, and thus have the most data to work with. 
+
+## Analysis 
+For this analysis I chose to look at how a few coastal conditions might effect the prevalence of Sanderlings: beached kelp, windspeed, and temperature. I began by merging two Santa Barbara LTER datasets on bird counts and coastal environmental conditions. I cleaned the data, found daily averages for all of my variables of interest, and filtered the dataset down to Sanderlings. I also plotted Sanderlings over time to get a visual of how many Sanderlings there were on Santa Barbara beaches. 
+```{r}
+ggplot(data=sanderlingscleaned)+
+  geom_point(aes(x=DATE, y=total_sanderlings, alpha=0.5))+
+  labs(
+    x="Year",
+    y= "Daily Sanderling Counts",
+    title= "Daily Sanderling Counts in Santa Barbara",
+    subtitle = "2008-2025"
+  )+
+  geom_smooth(aes(x = DATE, y = total_sanderlings), method = "lm")+
+  theme_classic()+
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5)
+  )
+```
+
+Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. 
+
+## Hypotheses 
+Null hypothesis (H0): The null hypothesis for this Poisson regression is that there is no effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1=B2=B3=0)
+Alternative hypothesis (H1): The alternative hypothesis for this Poisson regression is that there is an effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1, B2, B3 =/0)
+
 ```{r}
 # Read in libraries
 library(tidyverse)
@@ -33,3 +64,9 @@ ggplot(data=sanderlingscleaned, aes(x=avgkelp, y=total_sanderlings))+
   geom_point()+
   geom_line((aes(x=avgkelp, y=sanderlings)), data=grid)
 ```
+
+[1^]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
+[2^]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
+[3^]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
+[4^]: Geraldina Signa, Antonio Mazzola, Salvatrice Vizzini,
+Seabird influence on ecological processes in coastal marine ecosystems: An overlooked role? A critical review, Estuarine, Coastal and Shelf Science, Volume 250, 2021, 107164, ISSN 0272-7714, https://doi.org/10.1016/j.ecss.2020.107164.

@@ -1,4 +1,12 @@
-
+```{r}
+# Read in libraries
+library(tidyverse)
+library(lubridate)
+library(dplyr)
+library(MASS)
+# Read in cleaned Sanderling data.
+sanderlingscleaned <- read.csv("output/sanderling_monthly.csv")
+```
 ## Santa Barbara Sanderlings
 This report analyzes the number of Sanderlings sighted on Santa Barbara beaches between the years 2008 and 2025, and compares those counts against temperature, wind speed, and kelp count. 
 Birds provide many cricual ecosystem services, including seed dispersal, pollination, processing of carcasses, influencing insect, fish, and rodent populations, and miscellaneous social benefits. [1^] The endangerment of bird species would thus have significant consequences, and tracking bird counts over time can contribute valuable information about the health of the environment. According to the NIH, 21% of bird species are currently extinction prone, and the global number of individual birds has decreased by up to 25% since the year 1500 [2^]. 
@@ -24,21 +32,13 @@ ggplot(data=sanderlingscleaned)+
   )
 ```
 
-Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. 
+Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. The negative binomial regression allows for more flexibility with a large variation in response variable, which in this case ranges from 0 to about 500. 
 
 ## Hypotheses 
-Null hypothesis (H0): The null hypothesis for this Poisson regression is that there is no effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1=B2=B3=0)
-Alternative hypothesis (H1): The alternative hypothesis for this Poisson regression is that there is an effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1, B2, B3 =/0)
+Null hypothesis (H0): The null hypothesis for this regression is that there is no effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1=B2=B3=0)
+Alternative hypothesis (H1): The alternative hypothesis is that there is an effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1, B2, B3 =/0)
 
-```{r}
-# Read in libraries
-library(tidyverse)
-library(lubridate)
-library(dplyr)
-library(MASS)
-# Read in cleaned Sanderling data.
-sanderlingscleaned <- read.csv("output/sanderling_monthly.csv")
-```
+
 ```{r}
 sanderlingskelp <- glm.nb(total_sanderlings ~ avgtemp + avgwind + avgkelp, data = sanderlingscleaned)   
 

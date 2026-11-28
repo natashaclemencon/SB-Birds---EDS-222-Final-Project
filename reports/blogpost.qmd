@@ -1,0 +1,35 @@
+
+```{r}
+# Read in libraries
+library(tidyverse)
+library(lubridate)
+library(dplyr)
+library(MASS)
+# Read in cleaned Sanderling data.
+sanderlingscleaned <- read.csv("output/sanderling_monthly.csv")
+```
+```{r}
+sanderlingskelp <- glm.nb(total_sanderlings ~ avgtemp + avgwind + avgkelp, data = sanderlingscleaned)   
+
+summary(sanderlingskelp)
+```
+
+```{r}
+# Create prediction table to plot glm. 
+grid <- expand_grid(
+  avgkelp = seq(from = 0,to = 500, length.out=501),
+  avgtemp = mean(sanderlingscleaned$avgtemp, na.rm = TRUE),
+  avgwind = mean(sanderlingscleaned$avgwind, na.rm = TRUE)
+)
+grid$sanderlings <- predict(
+  sanderlingskelp, # the model
+  newdata = grid, # the prediction grid
+  type = 'response' # set to "response" so you get p and not logit(p)
+)
+```
+
+```{r}
+ggplot(data=sanderlingscleaned, aes(x=avgkelp, y=total_sanderlings))+
+  geom_point()+
+  geom_line((aes(x=avgkelp, y=sanderlings)), data=grid)
+```

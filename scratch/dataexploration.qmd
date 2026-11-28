@@ -1,0 +1,227 @@
+# Blog post proposal for your final project
+
+## 1. Your question and data
+
+1. State your question in one sentence. If it changed since your exploratory analysis, briefly explain how and why.
+How have bird population levels changed over time in Santa Barbara County?
+
+2. In one paragraph, give the context for your question: why it matters, to whom, and what is already known about it. Cite at least **two sources** (these can be scientific literature, news articles, government reports, or any other reputable source).
+This question matters because birds are an important indicator of environmental health, and also because a decline in bird populations would have significant ramifications. According to the NIH, 21% of bird species are currently extinction prone, and the global number of individual birds has decreased by up to 25% since the year 1500. They also list the ecosystem services provided by birds, including: seed dispersal, pollination, processing of carcasses, influencing insect, fish, and rodent populations, and miscellaneous social benefits. 
+I am looking at sea birds in particular because according to NIH, they are the highest percent extinction prone out of birds in all other habitats. Signa et al. also discuss the importance of seabirds in coastal marine ecosystems, making this issue of particular relevance to Santa Barbara. Anybody interesed in the health of the Santa Barbara environment, and the planet at large, would tangentially be interested in the health of bird populations. 
+```{r}
+
+
+```
+
+Geraldina Signa, Antonio Mazzola, Salvatrice Vizzini,
+Seabird influence on ecological processes in coastal marine ecosystems: An overlooked role? A critical review, Estuarine, Coastal and Shelf Science, Volume 250, 2021, 107164, ISSN 0272-7714, https://doi.org/10.1016/j.ecss.2020.107164.
+
+Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMCID: PMC539768.
+
+3. Describe your data in a few sentences: the source, who collected it and how, what one row represents, and the response variable you're most interested in.
+My data comes from the Santa Barbara Coastal LTER, and was collected by volunteer observers making observations along the beach. I am using two datasets, called birdcount and birdtransect. One row in birdcount is how many of one species of bird is seen in a day, and one row in transect represents environmental conditions on a given day. To join the dataframes I averaged the values for each day, so a row in my joined df is the environmental conditions and number of birds spotted on one given day. 
+
+4. Include the one figure from your exploratory analysis (or create a new one) that best shows the relationship between your response and explanatory variables.
+I included total number of birds over time. I will also include birds and temperature eventually.
+
+## 2. Causal relationships
+
+1. Draw a directed acyclic graph (DAG) of the causal relationships you think connect your explanatory variable to your response. Include at least one other variable that affects your response, and at least one potential **confounder** (a variable that affects both your explanatory and response variables). You may draw it by hand and include a photo, or use a tool like `mermaid` (see below).
+2. Explain each arrow in your DAG in one sentence. Why do you think that causal relationship exists?
+I put climate change at the beginning of my DAG because that of course has the most all emcompassing effects that we probably can't even exactly quantify. Climate change leads to both air temp and water temp, which both lead to kelp because research has shown that increased air and water temps reduce kelp count. I then indicated that air temp, water temp, and amount of kelp all influence bird count. 
+
+3. Which variables in your DAG are in your data? Which are not? How might the missing variables bias your results?
+Climate change is not in my data, but I guess this isn't even real a variable, more a theme of the DAG. Air temp is not in my data and I did wonder if I should try to include it from an external source...? It might bias my results by assuming more importance to the variables I have included (air temp and kelp) when in fact changes in bird counts might actually be coming from air temperature. 
+
+> [!TIP]
+> Recall the Simpson's paradox example from this homework: the relationship between distance to the freeway and soil lead changed substantially once we accounted for area. A DAG is how you anticipate problems like that _before_ fitting your model.
+
+> [!TIP]
+> [Mermaid](https://quarto.org/docs/authoring/diagrams.html) is a tool for making diagrams that you can use in Quarto to make DAGs. Here's an example of a DAG where $x_1$ and $x_2$ have causal effects on $y$, and $x_2$ has an effect on $x_1$. In this example, $x_2$ is a _confounder_ of the relationship between $x_1$ and $y$.
+
+```{mermaid}
+flowchart LR
+  airtemp --> birdcount
+  amountofkelp --> birdcount
+  airtemp --> amountofkelp
+  watertemp --> birdcount
+  climatechange --> airtemp
+  climatechange--> watertemp
+  watertemp --> amountofkelp
+ 
+```
+
+## 3. Modeling considerations
+
+1. Describe which variables you intend to include as predictors, and explain why you will use them in your model. Use your DAG to justify which variables you include and which you leave out.
+I am using air temperature as my predictor because I want to see if rising temperatures are associated with bird population reduction. Maybe I could also get water temperature from some other database but I'm not sure if that's worth it, since we know air and water temperatures are pretty correllated. I'm worried I don't have enough variables though, is airtemp and kelp enough?  
+2. What is the _type_ of your response variable? Is it continuous or discrete? If it's continuous, is it bounded on the lower or upper end, like a strictly positive variable (0, Inf) or a proportion (0, 1)? If it's discrete, is it counts or categories? The _type_ of your response variable will guide your modeling choices later, after we cover generalized linear models.
+My response variable is continuous, and bounded from between 0 and infinity. 
+3. State your _scientific_ hypothesis in plain language. Then state the _statistical_ null and alternative hypotheses in terms of a specific predictor variable's coefficient in your model.
+My hypothesis is that as temperature increases, bird count decreases. 
+N0 = There is no statistically significant relationship between bird count and temperature in Santa Barbara County.
+N1 = There is a statistically significant relationship between bird count and temperature in Santa Barbara County. 
+
+
+## 4. Questions for feedback
+
+What part of your analysis are you least sure about? What specific feedback would help you most?
+I am a little uncertain about how interesting or valid my variables are. I'm afraid I don't have enough variables, because kelp data is pretty sparse so I'm scared I'll only end up with bird count and temperature, and that that won't be enough for an analysis. Is there a certain number of variables we need for this assignment? Also, I wanted to look at 3 separate bird species, but when I did that there seemed to be a pretty small amount of data. I guess I just overall feel insecure about my variables and the interestingness of what they'll be able to show me.  
+
+```{r}
+library(tidyverse)
+library(lubridate)
+library(dplyr)
+library(MASS)
+
+# Read in CSVs and replace odd values with NA's. 
+birdcount <- read.csv('../data/Shorebird_count_20260929.csv', na=c('', 'NA', '99999.00', '-99999'))
+birdtransect <- read.csv('../data/Shorebird_transect_environment_20260929.csv', na=c('', 'NA', '99999.00', '-99999'))
+
+resolutecars <- read.csv("data/en_climate_monthly_NU_2403500_1947-2014_P1M.csv")
+# Filter for only the years we have bird data.
+resolutecars <- resolutecars |> 
+  filter(Year > 2007)
+```
+```{r}
+# Filter people and dogs out of the common name column.
+birdcount <- birdcount |> 
+  filter(COMMON_NAME!= "PEOPLE") |> 
+  filter(COMMON_NAME!= "DOGS")
+
+# Change the temperatures in birdtransect to all be in Fahrenheit. 
+birdtransect <- birdtransect |>
+  mutate(`AIR_TEMP` = ifelse(
+    `AIR_TEMP` < 40,
+    (`AIR_TEMP` * 9/5) + 32,
+    `AIR_TEMP`
+  ))
+```
+
+```{r}
+# Turn date columns into dates in birdcount and birdtransect to later merge by date
+birdcount <- birdcount |> 
+  mutate(DATE = mdy(DATE)) 
+
+birdtransect <- birdtransect |> 
+  mutate(DATE = mdy(DATE)) 
+
+# Remove outliers from the kelp column 
+birdtransect <- birdtransect |> 
+  filter(KELP_PLANTS<400)
+```
+
+```{r}
+# Average birdtransect to find average temperature and wind speed each day
+transectdailyavgs <- birdtransect |> 
+  group_by(DATE) |> 
+  summarise(avgkelp = mean(KELP_PLANTS, na.rm=TRUE),
+  avgtemp = mean(AIR_TEMP , na.rm=TRUE),
+  avgwind = mean(AVG_WIND , na.rm=TRUE))
+```
+```{r}
+# Filter for sanderlings 
+sanderlings <- birdcount |> 
+  filter(COMMON_NAME %in% c("SANDERLING"))
+# Now find the average number of sanderlings per day.
+dailysanderlings <- sanderlings |> 
+  group_by(DATE) |> 
+  summarise(total_sanderlings = sum(TOTAL, na.rm=TRUE))
+```
+
+```{r}
+# Join daily Sanderlings with daily wind and temp avgs.
+sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by="DATE")
+```
+
+```{r}
+# Save cleanedsanderling into output folder.
+write_csv(sanderlingscleaned, "output/sanderlingscleaned.csv")
+```
+
+
+
+SCRATCH BELOW THIS!!!!!!!
+
+
+
+```{r}
+totaldailybirds <- birdcount |> 
+  group_by(DATE) |> 
+  summarise(total_birds = sum(TOTAL, na.rm=TRUE)) # Total birdcounts across all species for each day
+
+```
+
+```{r}
+# Graph birds over time for fun
+ggplot (data=totaldailybirds, aes(x=DATE, y=total_birds)) +
+  geom_point()
+```
+
+```{r}
+# Filter for sanderlings 
+sanderlings <- birdcount |> 
+  filter(COMMON_NAME %in% c("SANDERLING"))
+# Now find the average number of sanderlings per day.
+dailysanderlings <- sanderlings |> 
+  group_by(DATE) |> 
+  summarise(total_sanderlings = sum(TOTAL, na.rm=TRUE)) # Total birdcounts across all species for each day
+
+```
+
+
+
+
+
+
+
+
+
+
+
+```{r}
+# Now merge sanderling data with temperature data.
+sanderlingstemp <- left_join(dailysanderlings, transectdailyavgs, by="DATE")
+```
+```{r}
+#Make sanderlingstemp monthly so it can be merged with snowdepth data, and clean the data to better match the resolutecars df. 
+sanderlingstempmonthly <- sanderlingstemp |> 
+mutate(
+  DATE = as.Date(DATE),
+  YEAR = year(DATE),
+  MONTH = month(DATE)
+) |> 
+  group_by(YEAR, MONTH) |> 
+  summarise(meansanderlings = mean(total_sanderlings, na.rm=TRUE),
+  meantemp = mean(avgtemp, na.rm=TRUE)) |> 
+    mutate(YEAR = as.numeric(YEAR), MONTH = as.numeric(MONTH)) |> 
+    rename(Year=YEAR, Month=MONTH, meantempsb = meantemp)
+
+```
+
+```{r}
+# Now that we have monthly means for sanderling counts and temp, we can merge with the resolutecars data.
+# Now merge sanderling data with temperature data.
+cleanedsanderling <- left_join(sanderlingstempmonthly, resolutecars, by=c("Year", "Month"))
+
+
+```
+
+```{r}
+# Create a full date column again 
+cleanedsanderling <- cleanedsanderling |> 
+  mutate(Date = as.Date(paste(Year, Month, "01", sep="-"))) |> 
+# Remove dates past 2014
+filter(`Year` <= 2014)
+```
+
+
+
+```{r}
+# Look at average monthly sanderlings over time.
+ggplot (data=finalmerge, aes(x=Date, y=meansanderlings)) +
+  geom_point() +
+  theme((element_text(angle=90)))
+```
+
+

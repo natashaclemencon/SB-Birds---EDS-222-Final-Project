@@ -5532,8 +5532,8 @@ The following object is masked from &#39;package:dplyr&#39;:
 </div>
 <p>Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. The negative binomial regression allows for more flexibility with a large variation in response variable, which in this case ranges from 0 to about 500. This model allows me to look at the effect of one variable on Sanderling count while holding the other variables constant. The equation for this model is: <span class="math display">\[
 \begin{aligned}
-\text{Sanderling Count} &amp;\sim \text{Negative Binomial}(\lambda) \\
-\ln(\mu) &amp;= \beta_0 + \beta_1 \text{avgtemp}++ \beta_2 \text{avgwind}+ \beta_3 \text{avgkelp}
+\text{Sanderling Count} &amp;\sim \text{NegBin}(\mu, \theta) \\
+\log(\mu) &amp;= \beta_0 + \beta_1 \text{avgtemp}++ \beta_2 \text{avgwind}+ \beta_3 \text{avgkelp}
 \end{aligned}
 \]</span> My assumptions for how each variable impacts one another is visualized below:</p>
 <div class="cell" data-layout-align="default">
@@ -5623,7 +5623,12 @@ Number of Fisher Scoring iterations: 1
 </section>
 <section id="results" class="level1">
 <h1>Results</h1>
-<p>The results of this regression indicate a statstically significant relationship between kelp and Sanderling count, with a p-value of .04, which is under the usual threshold p value of .05. Beta_1 for average kelp is .004, which means that for every unit increase of stranded kelp, there is .004 change in the ln of the count of Sanderlings. Average temperature had a p value of .2, making it not statistically significant at a threshold of .05. Beta_2 is .03, meaning for every degree increase in temperature, there is a change in the ln of the count of Sanderlings of .03. Average wind had a p of .6, meaning it is also not statistically significant. Beta_3 is .02, meaning for every one unit increase in wind speed, there is a .02 change in the ln of the Sanderling count. <strong>Do I need to say what the betas are for wind and temp despite them not being stat sig?</strong></p>
+<dl>
+<dt>The results of this regression indicate a statstically significant relationship between kelp and Sanderling count, with a p-value of .04, which is under the usual threshold p value of .05. Beta_1 for average kelp is .004, which represents the log scale of change of Sanderlings from kelp. After exponentiaing beta, we find that every unit of stranded kelp that increases, we see about 1 more Sanderling.</dt>
+<dd>
+<p>maybe not include vv Average temperature had a p value of .2, making it not statistically significant at a threshold of .05. Beta_2 is .03, which after exponentiating we find means that for every degree increase in temperature, we would expect to see 1 more Sanderling. Average wind had a p of .6, meaning it is also not statistically significant. Beta_3 is .02, which after exponentiating means that for every one unit increase in wind speed, we would expect to see 1 additional Sanderling. <strong>Do I need to say what the betas are for wind and temp despite them not being stat sig?</strong></p>
+</dd>
+</dl>
 </section>
 <section id="limitations-to-the-study" class="level1">
 <h1>Limitations to the Study</h1>

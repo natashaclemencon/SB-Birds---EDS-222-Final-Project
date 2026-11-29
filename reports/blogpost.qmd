@@ -17,6 +17,7 @@ library(MASS)
 sanderlingscleaned <- read.csv("output/sanderlingscleaned.csv") |> 
   mutate(DATE=as.Date(DATE))
 ```
+
 ## Santa Barbara Sanderlings
 This report analyzes the number of Sanderlings sighted on Santa Barbara beaches between the years 2008 and 2025, and compares those counts against temperature, wind speed, and kelp count. 
 Birds provide many cricual ecosystem services, including seed dispersal, pollination, processing of carcasses, influencing insect, fish, and rodent populations, and miscellaneous social benefits. [1^] The endangerment of bird species would thus have significant consequences, and tracking bird counts over time can contribute valuable information about the health of the environment. According to the NIH, 21% of bird species are currently extinction prone, and the global number of individual birds has decreased by up to 25% since the year 1500 [2^]. 

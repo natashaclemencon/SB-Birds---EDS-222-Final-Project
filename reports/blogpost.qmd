@@ -35,21 +35,22 @@ ggplot(data=sanderlingscleaned)+
   )+
   geom_smooth(aes(x = DATE, y = total_sanderlings), method = "lm")+
   theme_classic()+
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y")+
   theme(
     plot.title = element_text(hjust = 0.5),
     plot.subtitle = element_text(hjust = 0.5)
   )
 ```
 
-Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. The negative binomial regression allows for more flexibility with a large variation in response variable, which in this case ranges from 0 to about 500. 
-This model allows me to look at the effect of one variable on Sanderling count while holding the other variables constant. The equation for this model is: 
+Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. The negative binomial regression allows for more uncertainity within a large variation in response variable, which in this case ranges from 0 to about 500. 
+My binomial model equation allows me to look at the effect of one variable on Sanderling count while holding the other variables constant. The equation for this model is: 
 $$
 \begin{aligned}
 \text{Sanderling Count} &\sim \text{NegBin}(\mu, \theta) \\
 \log(\mu) &= \beta_0 + \beta_1 \text{avgtemp}++ \beta_2 \text{avgwind}+ \beta_3 \text{avgkelp}
 \end{aligned}
 $$
-My assumptions for how each variable impacts one another is visualized below:
+My assumptions for how each variable will impact one another is visualized below:
 ```{mermaid}
 flowchart LR
   Air_Temp --> Sanderling_Count

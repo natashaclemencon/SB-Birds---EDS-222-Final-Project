@@ -7,3 +7,5 @@ project:
   post-render:
     - mv docs/reports/index.html docs/index.html
     - rmdir docs/reports
+execute:
+  freeze: false

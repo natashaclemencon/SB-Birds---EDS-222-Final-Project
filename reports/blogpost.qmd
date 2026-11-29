@@ -1,3 +1,12 @@
+
+---
+title: "Santa Barbara Sanderlings"
+format:
+  html:
+    embed-resources: true
+output-file: index.html
+---
+
 ```{r}
 # Read in libraries
 library(tidyverse)
@@ -14,7 +23,7 @@ Sea birds are of interest in particular they are the highest percent extinction 
 I chose Sanderlings for this project because they are one of the most populous Santa Barbara coastal birds, and thus have the most data to work with. 
 
 ## Analysis 
-For this analysis I chose to look at how a few coastal conditions might effect the prevalence of Sanderlings: beached kelp, windspeed, and temperature. I began by merging two Santa Barbara LTER datasets on bird counts and coastal environmental conditions. I cleaned the data, found daily averages for all of my variables of interest, and filtered the dataset down to Sanderlings. I also plotted Sanderlings over time to get a visual of how many Sanderlings there were on Santa Barbara beaches. 
+For this analysis I chose to look at how a few coastal conditions might effect the prevalence of Sanderlings: stranded kelp, windspeed, and temperature. I began by merging two Santa Barbara LTER datasets on bird counts and coastal environmental conditions. I cleaned the data, found daily averages for all of my variables of interest, and filtered the dataset down to Sanderlings. I also plotted Sanderlings over time to get a visual of how many Sanderlings there were on Santa Barbara beaches. 
 ```{r}
 ggplot(data=sanderlingscleaned)+
   geom_point(aes(x=DATE, y=total_sanderlings, alpha=0.5))+
@@ -33,10 +42,26 @@ ggplot(data=sanderlingscleaned)+
 ```
 
 Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. The negative binomial regression allows for more flexibility with a large variation in response variable, which in this case ranges from 0 to about 500. 
+This model allows me to look at the effect of one variable on Sanderling count while holding the other variables constant. The equation for this model is: 
+$$
+\begin{aligned}
+\text{Sanderling Count} &\sim \text{Negative Binomial}(\lambda) \\
+\ln(\mu) &= \beta_0 + \beta_1 \text{avgtemp}++ \beta_2 \text{avgwind}+ \beta_3 \text{avgkelp}
+\end{aligned}
+$$
+My assumptions for how each variable impacts one another is visualized below:
+```{mermaid}
+flowchart LR
+  Air_Temp --> Sanderling_Count
+  Stranded_Kelp --> Sanderling_Count
+  Windspeed --> Sanderling_Count
+  Windspeed --> Stranded_Kelp
+ 
+```
 
 ## Hypotheses 
-Null hypothesis (H0): The null hypothesis for this regression is that there is no effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1=B2=B3=0)
-Alternative hypothesis (H1): The alternative hypothesis is that there is an effect of temperature, wind speed, or beached kelp on the number of Sanderlings observed on Santa Barbara beaches (B1, B2, B3 =/0)
+Null hypothesis (H0): The null hypothesis for this regression is that there is no effect of temperature, wind speed, or stranded kelp on the number of Sanderlings observed on Santa Barbara beaches (B1=B2=B3=0)
+Alternative hypothesis (H1): The alternative hypothesis is that there is an effect of temperature, wind speed, or stranded kelp on the number of Sanderlings observed on Santa Barbara beaches (B1, B2, B3 =/0)
 
 
 ```{r}
@@ -64,6 +89,15 @@ ggplot(data=sanderlingscleaned, aes(x=avgkelp, y=total_sanderlings))+
   geom_point()+
   geom_line((aes(x=avgkelp, y=sanderlings)), data=grid)
 ```
+
+# Results
+
+The results of this regression indicate a statstically significant relationship between kelp and Sanderling count, with a p-value of .04, which is under the usual threshold p value of .05. Beta_1 for average kelp is .004, which means that for every unit increase of stranded kelp, there is .004 change in the ln of the count of Sanderlings.
+Average temperature had a p value of .2, making it not statistically significant at a threshold of .05. Beta_2 is .03, meaning for every degree increase in temperature, there is a change in the ln of the count of Sanderlings of .03. 
+Average wind had a p of .6, meaning it is also not statistically significant. Beta_3 is .02, meaning for every one unit increase in wind speed, there is a .02 change in the ln of the Sanderling count. **Do I need to say what the betas are for wind and temp despite them not being stat sig?** 
+
+# Limitations to the Study 
+Limitations of this study include the observational nature of this data. This data was collected by surveyors, so human error is bound to occur. There are also many other factors that surely impact Sanderling count on Santa Barbara beaches which were not accounted for in this study, such as the conditions where the Sanderlings hatched prior to migrating to Santa Barbara. 
 
 [1^]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
 [2^]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC

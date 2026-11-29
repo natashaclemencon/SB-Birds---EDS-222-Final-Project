@@ -131,7 +131,8 @@ dailysanderlings <- sanderlings |>
 
 ```{r}
 # Join daily Sanderlings with daily wind and temp avgs.
-sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by="DATE")
+sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by="DATE") |> 
+  mutate(DATE=as.Date(DATE))
 ```
 
 ```{r}
@@ -139,24 +140,7 @@ sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by="DATE")
 write_csv(sanderlingscleaned, "output/sanderlingscleaned.csv")
 ```
 
-# Plot daily sanderlings 
 
-```{r}
-ggplot(data=sanderlingscleaned)+
-  geom_point(aes(x=DATE, y=total_sanderlings, alpha=0.5))+
-  labs(
-    x="Year",
-    y= "Daily Sanderling Counts",
-    title= "Daily Sanderling Counts in Santa Barbara",
-    subtitle = "2008-2025"
-  )+
-  geom_smooth(aes(x = DATE, y = total_sanderlings), method = "lm")+
-  theme_classic()+
-  theme(
-    plot.title = element_text(hjust = 0.5),
-    plot.subtitle = element_text(hjust = 0.5)
-  )
-```
 
 
 SCRATCH BELOW THIS!!!!!!!

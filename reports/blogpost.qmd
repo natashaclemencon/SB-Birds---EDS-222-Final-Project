@@ -14,7 +14,8 @@ library(lubridate)
 library(dplyr)
 library(MASS)
 # Read in cleaned Sanderling data.
-sanderlingscleaned <- read.csv("output/sanderling_monthly.csv")
+sanderlingscleaned <- read.csv("output/sanderling_monthly.csv") |> 
+  mutate(DATE=as.Date(DATE))
 ```
 ## Santa Barbara Sanderlings
 This report analyzes the number of Sanderlings sighted on Santa Barbara beaches between the years 2008 and 2025, and compares those counts against temperature, wind speed, and kelp count. 
@@ -88,19 +89,30 @@ grid$sanderlings <- predict(
 ```{r}
 ggplot(data=sanderlingscleaned, aes(x=avgkelp, y=total_sanderlings))+
   geom_point()+
-  geom_line((aes(x=avgkelp, y=sanderlings)), data=grid)
+  geom_line((aes(x=avgkelp, y=sanderlings)), data=grid) +
+  labs(x="Average kelp",
+  y = "Sanderling Count",
+  title = "Stranded Kelp vs. Sanderling Count",
+  subtitle = "2008-2025")+
+        theme_classic()+
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5)
+  )
+
 ```
 
 # Results
+The results of this regression indicate a statstically significant relationship between kelp and Sanderling count, with a p-value of .04, which is under the usual threshold p value of .05. Beta_1 for average kelp is .004, which represents the log scale of change of Sanderlings from kelp. After exponentiaing beta, we find that every unit of stranded kelp that increases, we see about 1 more Sanderling.
 
-The results of this regression indicate a statstically significant relationship between kelp and Sanderling count, with a p-value of .04, which is under the usual threshold p value of .05. Beta_1 for average kelp is .004, which represents the log scale of change of Sanderlings from kelp. After exponentiaing beta, we find that every unit of stranded kelp that increases, we see about 1 more Sanderling. 
-
- ~ maybe not include vv
+MAYBE NOT INCLUDE BELOW? 
 Average temperature had a p value of .2, making it not statistically significant at a threshold of .05. Beta_2 is .03, which after exponentiating we find means that for every degree increase in temperature, we would expect to see 1 more Sanderling.
 Average wind had a p of .6, meaning it is also not statistically significant. Beta_3 is .02, which after exponentiating means that for every one unit increase in wind speed, we would expect to see 1 additional Sanderling. **Do I need to say what the betas are for wind and temp despite them not being stat sig?** 
 
 # Limitations to the Study 
 Limitations of this study include the observational nature of this data. This data was collected by surveyors, so human error is bound to occur. There are also many other factors that surely impact Sanderling count on Santa Barbara beaches which were not accounted for in this study, such as the conditions where the Sanderlings hatched prior to migrating to Santa Barbara. 
+
+# References 
 
 [1^]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
 [2^]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC

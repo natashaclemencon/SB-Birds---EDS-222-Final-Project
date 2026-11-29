@@ -131,8 +131,7 @@ dailysanderlings <- sanderlings |>
 
 ```{r}
 # Join daily Sanderlings with daily wind and temp avgs.
-sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by="DATE") |> 
-  mutate(DATE=as.Date(DATE))
+sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by="DATE") 
 ```
 
 ```{r}

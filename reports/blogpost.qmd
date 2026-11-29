@@ -20,8 +20,8 @@ sanderlingscleaned <- read.csv("output/sanderlingscleaned.csv") |>
 
 ## Santa Barbara Sanderlings
 This report analyzes the number of Sanderlings sighted on Santa Barbara beaches between the years 2008 and 2025, and compares those counts against temperature, wind speed, and kelp count. 
-Birds provide many cricual ecosystem services, including seed dispersal, pollination, processing of carcasses, influencing insect, fish, and rodent populations, and miscellaneous social benefits. [1] The endangerment of bird species would thus have significant consequences, and tracking bird counts over time can contribute valuable information about the health of the environment. According to the NIH, 21% of bird species are currently extinction prone, and the global number of individual birds has decreased by up to 25% since the year 1500 [1]. 
-Sea birds are of interest in particular they are the highest percent extinction prone out of birds in all other habitats [1]. Coastal birds are also crucial in connecting marine and terrestial habitats, and in affecting trophic statuses and food webs [2]. Anybody interesed in the health of the Santa Barbara environment, and the planet at large, should tangentially be interested in the health of coastal bird populations. 
+Birds provide many cricual ecosystem services, including seed dispersal, pollination, processing of carcasses, influencing insect, fish, and rodent populations, and miscellaneous social benefits. [^1] The endangerment of bird species would thus have significant consequences, and tracking bird counts over time can contribute valuable information about the health of the environment. According to the NIH, 21% of bird species are currently extinction prone, and the global number of individual birds has decreased by up to 25% since the year 1500 [^1]. 
+Sea birds are of interest in particular they are the highest percent extinction prone out of birds in all other habitats [^1]. Coastal birds are also crucial in connecting marine and terrestial habitats, and in affecting trophic statuses and food webs [^2]. Anybody interesed in the health of the Santa Barbara environment, and the planet at large, should tangentially be interested in the health of coastal bird populations. 
 I chose Sanderlings for this project because they are one of the most populous Santa Barbara coastal birds, and thus have the most data to work with. 
 
 ## Analysis 
@@ -116,9 +116,9 @@ Limitations of this study include the observational nature of this data. This da
 
 # References 
 
-[1]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
+[^1]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
 
-[2]: Geraldina Signa, Antonio Mazzola, Salvatrice Vizzini,
+[^2]: Geraldina Signa, Antonio Mazzola, Salvatrice Vizzini,
 Seabird influence on ecological processes in coastal marine ecosystems: An overlooked role? A critical review, Estuarine, Coastal and Shelf Science, Volume 250, 2021, 107164, ISSN 0272-7714, https://doi.org/10.1016/j.ecss.2020.107164.
 
 # Questions for feedback:

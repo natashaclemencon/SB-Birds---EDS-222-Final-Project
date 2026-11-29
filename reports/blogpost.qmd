@@ -14,7 +14,7 @@ library(lubridate)
 library(dplyr)
 library(MASS)
 # Read in cleaned Sanderling data.
-sanderlingscleaned <- read.csv("output/sanderling_monthly.csv") |> 
+sanderlingscleaned <- read.csv("output/sanderlingscleaned.csv") |> 
   mutate(DATE=as.Date(DATE))
 ```
 ## Santa Barbara Sanderlings

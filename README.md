@@ -1,16 +1,18 @@
 # Sanderling Counts in Santa Barbara, Califiornia
-This repository contains the analysis for my EDS 222 final project on how average daily Sanderling counts in Santa Barbara are affected by average daily windspeeds, temperature, and kelp counts.
+This repository contains the analysis for my EDS 222 final project on how average daily Sanderling counts in Santa Barbara are affected by average daily windspeeds, temperature, kelp counts, and site.
 
 # Repository Contents
 This repo contains all data and code necessary to eventually run a negative binomial regression on the effect of my 3 environmental variables on Sanderling count. The structure is as follows: 
+    ├── .quarto
     ├── data
-    ├── output # tells Quarto to render your blog post into docs/
+    ├── docs # tells Quarto to render your blog post into docs/
+    ├── output 
     └── reports/
         └── blog-post.qmd      
     ├── scratch   
-        └── dataexploration.qmd     
-    ├── .gitignore     
+        └── dataexploration.qmd         
     ├── quarto.yml 
+    ├── .gitignore 
     ├── README.md            
   
   # Data 

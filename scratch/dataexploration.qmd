@@ -114,7 +114,7 @@ birdtransect <- birdtransect |>
 ```{r}
 # Average birdtransect to find average temperature and wind speed each day
 transectdailyavgs <- birdtransect |> 
-  group_by(DATE) |> 
+  group_by(DATE, SITE) |> 
   summarise(avgkelp = mean(KELP_PLANTS, na.rm=TRUE),
   avgtemp = mean(AIR_TEMP , na.rm=TRUE),
   avgwind = mean(AVG_WIND , na.rm=TRUE))
@@ -125,13 +125,13 @@ sanderlings <- birdcount |>
   filter(COMMON_NAME %in% c("SANDERLING"))
 # Now find the average number of sanderlings per day.
 dailysanderlings <- sanderlings |> 
-  group_by(DATE) |> 
+  group_by(DATE, SITE) |> 
   summarise(total_sanderlings = sum(TOTAL, na.rm=TRUE))
 ```
 
 ```{r}
 # Join daily Sanderlings with daily wind and temp avgs.
-sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by="DATE") 
+sanderlingscleaned <- left_join(dailysanderlings, transectdailyavgs, by=c("DATE", "SITE")) 
 ```
 
 ```{r}

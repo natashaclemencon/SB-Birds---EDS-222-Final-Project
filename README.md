@@ -5,7 +5,7 @@ This repository contains the analysis for my EDS 222 final project on how averag
 This repo contains all data and code necessary to eventually run a negative binomial regression on the effect of my 3 environmental variables on Sanderling count. The structure is as follows: 
     ├── .quarto
     ├── data
-    ├── docs # tells Quarto to render your blog post into docs/
+    ├── docs
     ├── output 
     └── reports/
         └── blog-post.qmd      
@@ -30,12 +30,6 @@ Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. 
 
 Santa Barbara LTER, UCSB, Accessed Nov 20th 2026. 
 
+Czapanskiy, M. (2026). EDS 222: Statistics for environmental data science. Bren School of Environmental Science & Management, University of California, Santa Barbara. https://eds-222-stats-f26.github.io/
 
 
-3. Write a `README.md` following the [MEDS README guidelines](https://ucsb-meds.github.io/README-guidelines/). It must include everything on the guidelines' "always include" list:
-    - [ ] A short, descriptive title (not just the repository name)
-    - [ ] A brief explanation of the repository's purpose
-    - [ ] A concise description of the contents, including the repository structure (try `tree`)
-    - [ ] Data access details: where the data come from and how someone else can get them to run your code
-    - [ ] Authors or contributors
-    - [ ] References and/or acknowledgements, including your data sources

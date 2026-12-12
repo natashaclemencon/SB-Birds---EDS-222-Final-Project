@@ -142,31 +142,31 @@ write_csv(sanderlingscleaned, "output/sanderlingscleaned.csv")
 
 
 
-SCRATCH BELOW THIS!!!!!!!
+SCRATCH BELOW THIS
 
 
 
 ```{r}
-totaldailybirds <- birdcount |> 
-  group_by(DATE) |> 
-  summarise(total_birds = sum(TOTAL, na.rm=TRUE)) # Total birdcounts across all species for each day
+#totaldailybirds <- birdcount |> 
+ # group_by(DATE) |> 
+  #summarise(total_birds = sum(TOTAL, na.rm=TRUE)) # Total birdcounts across all species for each day
 
 ```
 
 ```{r}
 # Graph birds over time for fun
-ggplot (data=totaldailybirds, aes(x=DATE, y=total_birds)) +
-  geom_point()
+#ggplot (data=totaldailybirds, aes(x=DATE, y=total_birds)) +
+  #geom_point()
 ```
 
 ```{r}
 # Filter for sanderlings 
-sanderlings <- birdcount |> 
-  filter(COMMON_NAME %in% c("SANDERLING"))
+#sanderlings <- birdcount |> 
+ # filter(COMMON_NAME %in% c("SANDERLING"))
 # Now find the average number of sanderlings per day.
-dailysanderlings <- sanderlings |> 
-  group_by(DATE) |> 
-  summarise(total_sanderlings = sum(TOTAL, na.rm=TRUE)) # Total birdcounts across all species for each day
+#dailysanderlings <- sanderlings |> 
+  #group_by(DATE) |> 
+  #summarise(total_sanderlings = sum(TOTAL, na.rm=TRUE)) # Total birdcounts across all species for each day
 
 ```
 
@@ -182,47 +182,46 @@ dailysanderlings <- sanderlings |>
 
 ```{r}
 # Now merge sanderling data with temperature data.
-sanderlingstemp <- left_join(dailysanderlings, transectdailyavgs, by="DATE")
+#sanderlingstemp <- left_join(dailysanderlings, transectdailyavgs, by="DATE")
 ```
 ```{r}
 #Make sanderlingstemp monthly so it can be merged with snowdepth data, and clean the data to better match the resolutecars df. 
-sanderlingstempmonthly <- sanderlingstemp |> 
-mutate(
-  DATE = as.Date(DATE),
-  YEAR = year(DATE),
-  MONTH = month(DATE)
-) |> 
-  group_by(YEAR, MONTH) |> 
-  summarise(meansanderlings = mean(total_sanderlings, na.rm=TRUE),
-  meantemp = mean(avgtemp, na.rm=TRUE)) |> 
-    mutate(YEAR = as.numeric(YEAR), MONTH = as.numeric(MONTH)) |> 
-    rename(Year=YEAR, Month=MONTH, meantempsb = meantemp)
+#sanderlingstempmonthly <- sanderlingstemp |> 
+#mutate(
+ # DATE = as.Date(DATE),
+  #YEAR = year(DATE),
+  #MONTH = month(DATE))
+ #|> 
+  #group_by(YEAR, MONTH) |> 
+  #summarise(meansanderlings = mean(total_sanderlings, na.rm=TRUE),
+  ## mutate(YEAR = as.numeric(YEAR), MONTH = as.numeric(MONTH)) |> 
+   # rename(Year=YEAR, Month=MONTH, meantempsb = meantemp)
 
 ```
 
 ```{r}
 # Now that we have monthly means for sanderling counts and temp, we can merge with the resolutecars data.
 # Now merge sanderling data with temperature data.
-cleanedsanderling <- left_join(sanderlingstempmonthly, resolutecars, by=c("Year", "Month"))
+#cleanedsanderling <- left_join(sanderlingstempmonthly, resolutecars, by=c("Year", "Month"))
 
 
 ```
 
 ```{r}
 # Create a full date column again 
-cleanedsanderling <- cleanedsanderling |> 
-  mutate(Date = as.Date(paste(Year, Month, "01", sep="-"))) |> 
+#cleanedsanderling <- cleanedsanderling |> 
+  #mutate(Date = as.Date(paste(Year, Month, "01", sep="-"))) |> 
 # Remove dates past 2014
-filter(`Year` <= 2014)
+#filter(`Year` <= 2014)
 ```
 
 
 
 ```{r}
 # Look at average monthly sanderlings over time.
-ggplot (data=finalmerge, aes(x=Date, y=meansanderlings)) +
-  geom_point() +
-  theme((element_text(angle=90)))
+#ggplot (data=finalmerge, aes(x=Date, y=meansanderlings)) +
+  #geom_point() +
+  #theme((element_text(angle=90)))
 ```
 
 

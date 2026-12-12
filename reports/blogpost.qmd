@@ -25,13 +25,13 @@ sanderlingscleaned <- read.csv("output/sanderlingscleaned.csv") |>
 This report analyzes the number of Sanderlings sighted on Santa Barbara beaches between the years 2008 and 2025, and compares those counts against temperature, wind speed, and kelp count. 
 Birds provide many crucial ecosystem services, including seed dispersal, pollination, processing of carcasses, influencing insect, fish, and rodent populations, and miscellaneous social benefits. [^1] The endangerment of bird species would thus have significant consequences, and tracking bird counts over time can contribute valuable information about the health of the environment. Additionally, identifying where exactly they live can help drive conservation efforts and provide further understanding as to the types of environments they are most likely to thrive in. 
 According to the NIH, 21% of bird species are currently extinction prone, and the global number of individual birds has decreased by up to 25% since the year 1500 [^1]. 
-Sea birds are of interest in particular because they are the highest percent extinction prone out of birds in all other habitats [^1]. Coastal birds are also crucial in connecting marine and terrestial habitats, and in affecting trophic statuses and food webs [^2]. Anybody interesed in the health of the Santa Barbara environment, and the planet at large, should tangentially be interested in coastal bird populations. 
+Sea birds are of interest in particular because they are the highest percent extinction prone out of birds in all other habitats [^1]. Coastal birds are also crucial in connecting marine and terrestrial habitats, and in affecting trophic statuses and food webs [^2]. Anybody interested in the health of the Santa Barbara environment, and the planet at large, should tangentially be interested in coastal bird populations. 
 I chose Sanderlings for this project because they are one of the most populous Santa Barbara coastal birds, and thus have the most data to work with. 
 
 ## Analysis and Variables
 For this analysis I chose to look at how Sanderling counts differ across different beaches in Santa Barbara. In doing this I held constant different environmental variables such as stranded kelp, windspeed, and temperature. 
-My response variable of Sanderling count is an integer sum of how many Sanderlings were sited each day within each site. Surveys were taken sporadically, with no consistent windows of time between observation dates. 
-My predictor variables are air temperature in Celsius, wind speed in km/hr, kelp count, and site. These observations were taken once per day, with the occasional repeated measurements. I took the average of temperature, wind speed, and kelp count in order to ensure repeated observations weren't an issue. The air temperature, wind speed, and kelp count observations in the bird transect dataset were taken within observation windows of varying lengths. 
+My response variable of Sanderling count is an integer sum of how many Sanderlings were sighted each day within each site. Surveys were taken sporadically, with no consistent windows of time between observation dates. 
+My predictor variables are air temperature in Celsius, wind speed in km/hr, kelp count measured by piles seen, and site. These observations were taken once per day, with the occasional repeated measurements. I took the average of temperature, wind speed, and kelp count in order to ensure repeated observations weren't an issue. The air temperature, wind speed, and kelp count observations in the bird transect dataset were taken within observation windows of varying lengths. Site referred to which Santa Barbara beach the survey was taken at. 
 
 I began by merging two Santa Barbara LTER datasets on bird counts and coastal environmental conditions. I cleaned the data, found daily averages for all of my variables of interest, and filtered the dataset down to Sanderlings. I then plotted Sanderlings over time to get a visual of how many Sanderlings there were on Santa Barbara beaches, and to see if there was a trend in sightings over time. 
  
@@ -53,15 +53,16 @@ ggplot(data=sanderlingscleaned)+
   )
 ```
 
-This graph demonstrates that there does appear to be a decrease in Sanderling sightings over time, although the R-squared value is low. 
+This graph demonstrates that there does appear to be a negative correlation in Sanderling sightings over time. I then looked at my predictor variables to see what environmental factors more specifically influence Sanderling sightings. 
 
-Once I had my cleaned data, I ran a negative binomial regression of my three predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is capable of handling large count responses compared to a Poisson regression, which requires data to have the same mean and variance. The negative binomial regression allows for more uncertainty within a large variation in response variable, which in this case ranges from 0 to about 500. 
-My binomial model equation allows me to look at the effect of site on Sanderling count while holding the environmental variables constant. The equation for this model is: 
+Once I had my cleaned data, I ran a negative binomial regression of my four predictor variables on Sanderling count. I chose a negative binomial regression for this analysis because it is better equipped to handle overdispersed large count responses compared to a Poisson regression, which requires data to have the same mean and variance. The negative binomial regression allows for more uncertainty within a large variation in response variable, which in this case ranges from 0 to about 500. 
+My negative binomial model equation allows me to look at the effect of site on Sanderling count while holding the environmental variables constant. The equation for this model is: 
 $$
 \begin{aligned}
 \text{Sanderling Count} &\sim \text{NegBin}(\mu, \theta) \\
-\log(\mu) &= \beta_0 + \beta_1 \text{avgtemp}++ \beta_2 \text{avgwind}+ \beta_3 \text{avgkelp}+  \beta_4 \text{SiteAQB}++  \beta_5 \text{SiteCSB-CCB}++  \beta_6 \text{SiteEUCB}+
-\end{aligned}+  \beta_7 \text{IVWB}+ +  \beta_8 \text{SiteSCLB} 
+\log(\mu) &= \beta_0 + \beta_1 \text{avgtemp} + \beta_2 \text{avgwind} + \beta_3 \text{avgkelp} + \beta_4 \text{SiteAQB} \\
+&\quad + \beta_5 \text{SiteCSB-CCB} + \beta_6 \text{SiteEUCB} + \beta_7 \text{SiteIVWB} + \beta_8 \text{SiteSCLB}
+\end{aligned}
 $$
 My assumptions for how each variable will impact one another is visualized below:
 ```{mermaid}
@@ -70,7 +71,6 @@ flowchart LR
   Site --> Sanderling_Count
   Site --> Air_Temp
   Site --> Stranded_Kelp
-  Site --> WindSpeed
   Site --> Windspeed
   Air_Temp --> Sanderling_Count
   Stranded_Kelp --> Sanderling_Count
@@ -80,9 +80,10 @@ flowchart LR
 ```
 
 ## Hypotheses 
-Null hypothesis (H0): The null hypothesis for this regression is that there is no effect of site on Sanderling count (B4=B5=B6=B7=B8=0).
+Null hypothesis (H0): The null hypothesis for this regression is that there is no effect of site on Sanderling count (at least one beta = 0 for B4, B5, B6, B7, B8).
 
-Alternative hypothesis (H1): The alternative hypothesis is that when holding the three other variables constant, there will be an effect of at least one site on Sanderling Count(B4,B5,B6,B7,B8=/=0).
+
+Alternative hypothesis (H1): The alternative hypothesis is that when holding the three other variables constant, there will be an effect of at least one site on Sanderling Count (at least one beta =/= 0 for B4, B5, B6, B7, B8).
 
 
 ```{r}
@@ -100,8 +101,8 @@ grid <- expand_grid(
   SITE = unique(sanderlingscleaned$SITE)
 )
 grid$sanderlings <- predict(
-  sanderlingscount, # the model
-  newdata = grid, # the prediction grid
+  sanderlingscount, 
+  newdata = grid, 
   type = 'response' 
 )
 ```
@@ -122,20 +123,19 @@ ggplot(data=sanderlingscleaned, aes(x=SITE, y=total_sanderlings))+
 
 ```
 
-# Results
-The results of this regression indicate that there is a a statistically significant difference between Site ECUB(East Campus) and Site IVWB(Isla Vista) from the reference beach of Site ABB (Arroyo Burro). Site IVWB had a p of 1.63e-12 and a beta of 2.17, meaning at IVWB the natural log is 2.17 logrithmic points higher than the reference site of Arroyo Burro, and when you exponentiate that you find that you see 8.75 times more Sanderlings at Site IVWB than at Site ABB. 
-Site EUCB had a p of .0002 and a beta of 1.16, meaning the number of Sanderlings is 1.16 logarithymic points higher at EUCB than the reference beach of ABB. After exponentiating, we find that you would see 3.18 times more Sanderlings at Site EUCB than at Site ABB. 
+## Results
+The results of this regression indicate that there is a statistically significant difference between Site EUCB(East Campus) and Site IVWB(Isla Vista) from the reference beach of Site ABB (Arroyo Burro). Site IVWB had a p of 1.63e-12 and a beta of 2.17, meaning at IVWB the natural log is 2.17 logarithmic points higher than the reference site of Arroyo Burro, and when you exponentiate that you find that you see 8.75 times more Sanderlings at Site IVWB than at Site ABB. 
+Site EUCB had a p of .0002 and a beta of 1.16, meaning the number of Sanderlings is 1.16 logarithmic points higher at EUCB than the reference beach of ABB. After exponentiating, we find that you would see 3.18 times more Sanderlings at Site EUCB than at Site ABB. 
 
-This allows us to reject the null hypothesis that there is no relationship between any of the betas and Sanderling count. 
+This allows us to reject the null hypothesis that there is no relationship between site and Sanderling count. 
 
 The other three variables, average temperature, average wind, and average kelp, did not have a statistically significant relationship with Sanderling count when holding the other variables constant. Temperature had a beta of .02, wind of -.01, and kelp .001. 
 
-# Limitations to the Study 
-Limitations of this study include the observational nature of this data. This data was collected by surveyors, so human error is bound to occur. For example, some of the same measurements seem to have be inputted more than once. To adjust for this, I took the daily average of each environmental condition within each date and site to ensure it didn't cause any issues. Additionally, not every beach site was surveyed on the same day, and there was no regularity to when a site would be surveyed. This could have been accounted for with more time and resources.
+## Limitations to the Study 
+Limitations of this study include the observational nature of this data. This data was collected by surveyors, so human error is bound to occur. For example, some of the same measurements seem to have been inputted more than once. To adjust for this, I took the daily average of each environmental condition within each date and site to ensure it didn't cause any issues. Additionally, not every beach site was surveyed on the same day, and there was no regularity to when a site would be surveyed. This could have been accounted for with more time and resources.
 There are also many other factors that surely impact Sanderling count on Santa Barbara beaches which were not accounted for in this study, such as the conditions where the Sanderlings hatched prior to migrating to Santa Barbara. Additionally, there are likely specific reasons why Sanderlings have ended up predominantly at East Campus and Isla Vista beach that this study can't answer for. 
  Additionally, with more time one could add year to this regression to see if there is an effect of time on Sanderling counts. However, this study still serves to examine some of the conditions that predict Sanderling count in Santa Barbara, and finds particular beach to be the bigger predictor. 
 
-# References 
+## References 
 [^1]: Sekercioğlu CH, Daily GC, Ehrlich PR. Ecosystem consequences of bird declines. Proc Natl Acad Sci U S A. 2004 Dec 28;101(52):18042-7. doi: 10.1073/pnas.0408049101. Epub 2004 Dec 15. PMID: 15601765; PMC
-[^2]: Geraldina Signa, Antonio Mazzola, Salvatrice Vizzini,
-Seabird influence on ecological processes in coastal marine ecosystems: An overlooked role? A critical review, Estuarine, Coastal and Shelf Science, Volume 250, 2021, 107164, ISSN 0272-7714
+[^2]: Geraldina Signa, Antonio Mazzola, Salvatrice Vizzini, Seabird influence on ecological processes in coastal marine ecosystems: An overlooked role? A critical review, Estuarine, Coastal and Shelf Science, Volume 250, 2021, 107164, ISSN 0272-7714
